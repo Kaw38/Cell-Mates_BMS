@@ -1,0 +1,368 @@
+(kicad_sch
+	(version 20260306)
+	(generator "eeschema")
+	(generator_version "10.0")
+	(uuid "832a7491-7786-525f-bbdc-3444b1734eb0")
+	(paper "A3")
+	(title_block
+		(title "Cell Mates 5S Passive BMS")
+		(date "2026-09-15")
+		(company "University of South Carolina")
+	)
+	(lib_symbols)
+	(text "CELL MATES / 5S PASSIVE BMS"
+		(exclude_from_sim no)
+		(at 25 20 0)
+		(effects
+			(font
+				(size 2.5 2.5)
+			)
+			(justify left)
+		)
+		(uuid "1bea71a2-9ff6-577b-8515-972a5f4a31d7")
+	)
+	(text "120 x 105 mm / two layers / 2 oz finished per layer"
+		(exclude_from_sim no)
+		(at 238 175 0)
+		(effects
+			(font
+				(size 1.6 1.6)
+			)
+			(justify left)
+		)
+		(uuid "2876bf07-3a07-5af8-895b-0b3276dc6788")
+	)
+	(text "BQ7692006PW + Arduino Nano 33 BLE Rev2"
+		(exclude_from_sim no)
+		(at 25 26 0)
+		(effects
+			(font
+				(size 1.5 1.5)
+			)
+			(justify left)
+		)
+		(uuid "2eb7f0eb-f4fd-5fd4-b706-b329cc0f4528")
+	)
+	(text "Before using a pack, verify firmware, fault response, and thermal behavior."
+		(exclude_from_sim no)
+		(at 25 38 0)
+		(effects
+			(font
+				(size 1.5 1.5)
+			)
+			(justify left)
+		)
+		(uuid "5309ae3f-be93-5638-9261-d051c3a7feb9")
+	)
+	(text "RECOM R-78K5.0-0.5 / AUX POWER"
+		(exclude_from_sim no)
+		(at 238 153 0)
+		(effects
+			(font
+				(size 1.9 1.9)
+			)
+			(justify left)
+		)
+		(uuid "55a3e812-8ea0-5c11-be2e-758a70afdb3c")
+	)
+	(text "TS1 thermistor and Kelvin shunt filters"
+		(exclude_from_sim no)
+		(at 43 90 0)
+		(effects
+			(font
+				(size 1.6 1.6)
+			)
+			(justify left)
+		)
+		(uuid "58427b5a-5b01-5524-a806-bc8dbbf5cae7")
+	)
+	(text "LM66100 reverse-current blocking"
+		(exclude_from_sim no)
+		(at 238 164 0)
+		(effects
+			(font
+				(size 1.6 1.6)
+			)
+			(justify left)
+		)
+		(uuid "6a477a7e-8410-5fd1-926d-d4f9dd069f76")
+	)
+	(text "5 cell channels + internal passive balance"
+		(exclude_from_sim no)
+		(at 43 79 0)
+		(effects
+			(font
+				(size 1.6 1.6)
+			)
+			(justify left)
+		)
+		(uuid "852a31b4-41c9-507f-9ce3-fc823c2cffd3")
+	)
+	(text "Three additional temperature inputs"
+		(exclude_from_sim no)
+		(at 43 175 0)
+		(effects
+			(font
+				(size 1.6 1.6)
+			)
+			(justify left)
+		)
+		(uuid "90417e19-2324-5bb9-9264-01777d420a4e")
+	)
+	(text "ARDUINO NANO 33 BLE REV2"
+		(exclude_from_sim no)
+		(at 43 153 0)
+		(effects
+			(font
+				(size 1.9 1.9)
+			)
+			(justify left)
+		)
+		(uuid "baee03ec-ee57-5994-a917-457782ad74b6")
+	)
+	(text "BQ7692006PW / CELL MEASUREMENT"
+		(exclude_from_sim no)
+		(at 43 68 0)
+		(effects
+			(font
+				(size 1.9 1.9)
+			)
+			(justify left)
+		)
+		(uuid "bd2fb0b0-c36a-522e-a3d3-9488ec72922a")
+	)
+	(text "Common-drain charge and discharge FETs"
+		(exclude_from_sim no)
+		(at 238 79 0)
+		(effects
+			(font
+				(size 1.6 1.6)
+			)
+			(justify left)
+		)
+		(uuid "c02c29c9-014a-5426-bad7-33e407c096e9")
+	)
+	(text "External fuse required at battery input J1"
+		(exclude_from_sim no)
+		(at 238 90 0)
+		(effects
+			(font
+				(size 1.6 1.6)
+			)
+			(justify left)
+		)
+		(uuid "dddfe87b-ddae-5cb2-adcf-305cff2605db")
+	)
+	(text "3.3 V I2C and active-low ALERT"
+		(exclude_from_sim no)
+		(at 43 164 0)
+		(effects
+			(font
+				(size 1.6 1.6)
+			)
+			(justify left)
+		)
+		(uuid "dea6b0f7-361c-5859-b22e-f3bf48f6cf78")
+	)
+	(text "CSD17501Q5A / LOW-SIDE DISCONNECT"
+		(exclude_from_sim no)
+		(at 238 68 0)
+		(effects
+			(font
+				(size 1.9 1.9)
+			)
+			(justify left)
+		)
+		(uuid "f2caf4c3-677b-5c3d-a4a1-16815a66fdbd")
+	)
+	(sheet
+		(at 230 140)
+		(size 155 50)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.254)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "840c4743-e27b-5723-8503-4b9b51345abc")
+		(property "Sheetname" "Supply"
+			(at 230 138.5 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 2 2)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "Supply.kicad_sch"
+			(at 230 191.5 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "Cell_Mates_5S_Passive"
+				(path "/832a7491-7786-525f-bbdc-3444b1734eb0"
+					(page "5")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 35 140)
+		(size 155 50)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.254)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "9235f796-048a-50ac-8981-0d5d8adc6123")
+		(property "Sheetname" "Controller"
+			(at 35 138.5 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 2 2)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "Controller.kicad_sch"
+			(at 35 191.5 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "Cell_Mates_5S_Passive"
+				(path "/832a7491-7786-525f-bbdc-3444b1734eb0"
+					(page "4")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 35 55)
+		(size 155 50)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.254)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "d2334e85-b15e-532a-903d-d1e72775e261")
+		(property "Sheetname" "Monitor"
+			(at 35 53.5 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 2 2)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "Monitor.kicad_sch"
+			(at 35 106.5 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "Cell_Mates_5S_Passive"
+				(path "/832a7491-7786-525f-bbdc-3444b1734eb0"
+					(page "2")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 230 55)
+		(size 155 50)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.254)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "fc93c7ea-507e-5e7e-850b-b24defa5bc62")
+		(property "Sheetname" "Protection"
+			(at 230 53.5 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 2 2)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "Protection.kicad_sch"
+			(at 230 106.5 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "Cell_Mates_5S_Passive"
+				(path "/832a7491-7786-525f-bbdc-3444b1734eb0"
+					(page "3")
+				)
+			)
+		)
+	)
+	(sheet_instances
+		(path "/"
+			(page "1")
+		)
+	)
+	(embedded_fonts no)
+)

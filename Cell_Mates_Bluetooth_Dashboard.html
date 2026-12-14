@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cell Mates | 5S BMS</title>
+<style>
+:root{color-scheme:dark;font:15px system-ui,sans-serif;background:#0c1420;color:#edf4fc}*{box-sizing:border-box}body{max-width:1250px;margin:auto;padding:32px}h1{font-size:32px;margin:0 0 6px;letter-spacing:-1px}h2{font-size:16px;font-weight:500;margin:0 0 18px;color:#a8bad0}.muted,small{color:#93a8bf}header{display:flex;justify-content:space-between;gap:20px;align-items:center;margin-bottom:24px}.pill{border:1px solid #425269;border-radius:30px;padding:8px 16px;color:#b3c3d7}button{background:#253951;color:white;border:1px solid #425875;border-radius:9px;padding:11px 17px;cursor:pointer;font:inherit}button.primary{background:#65e4bd;color:#071b17;border:0;font-weight:650}button:disabled{opacity:.4;cursor:default}.controls{display:flex;gap:10px;flex-wrap:wrap;margin:20px 0}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.card,.panel{background:#142132;border:1px solid #26374d;border-radius:15px;padding:21px}.value{font-size:34px;letter-spacing:-1px;margin:12px 0 5px;font-variant-numeric:tabular-nums}.unit{font-size:17px;color:#8ca8c3}.panel{margin-top:18px}.cells{display:grid;grid-template-columns:repeat(5,1fr);gap:15px}.cell{text-align:center;padding:18px 10px;background:#0f1a28;border-radius:12px}.battery{height:100px;width:51px;margin:14px auto;background:#26384c;border:2px solid #53718f;border-radius:8px;position:relative;overflow:hidden}.fill{position:absolute;bottom:0;width:100%;background:#65e4bd;height:0;transition:height .4s}.cell-soc{font-size:21px;font-weight:650;color:#65e4bd;margin-top:12px}.cell-mah{font-size:12px;color:#93a8bf;margin-top:4px}.cell strong{font-size:23px;font-variant-numeric:tabular-nums}.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:#b2c6db;margin-top:12px}canvas{width:100%;height:205px;display:block}pre{height:145px;overflow:auto;white-space:pre-wrap;font:12px ui-monospace,monospace;color:#a7bed6}.notice{color:#b4c8df;line-height:1.6;font-size:14px}.state{margin-top:8px;font-size:14px;line-height:1.6;overflow-wrap:anywhere}.bad{color:#ff9696}.good{color:#65e4bd}details{margin-top:18px}summary{cursor:pointer}@media(max-width:700px){body{padding:18px}.grid{grid-template-columns:repeat(2,1fr)}.cells{gap:6px}.cell{padding:12px 3px}.cell-soc{font-size:21px;font-weight:650;color:#65e4bd;margin-top:12px}.cell-mah{font-size:12px;color:#93a8bf;margin-top:4px}.cell strong{font-size:16px}.cell-soc{font-size:16px}.cell-mah{font-size:10px;overflow-wrap:anywhere}header{align-items:start}.value{font-size:28px}}
+.cell{border:2px solid transparent}.cell.balancing{border-color:#f6c66b;background:#30291b}.balance-tag{min-height:18px;margin-top:9px;font-size:12px;font-weight:700;color:#f6c66b}.balance-status{font-size:13px;color:#a8bad0;margin:-8px 0 16px}.balance-status.active{color:#f6c66b;font-weight:650}</style>
+<header><div><h1>Cell Mates<span style="color:#65e4bd">.</span></h1><span class="muted">5S Battery Monitor</span></div><span class="pill" id="connection">Disconnected</span></header>
+<div class="controls"><button class="primary" id="connect">Connect USB</button><button class="primary" id="bluetooth">Connect Bluetooth</button><button id="disconnect" disabled>Disconnect</button><button id="read" disabled>Read now</button><button id="export" disabled>Export CSV</button></div>
+<div id="message" class="notice" role="status">Connect by Bluetooth or USB to see live readings.</div>
+<main>
+<section class="grid" style="margin-top:20px">
+<div class="card"><small>PACK VOLTAGE</small><div class="value"><span id="pack">—</span> <span class="unit">V</span></div></div>
+<div class="card"><small>CURRENT</small><div class="value"><span id="current">—</span> <span class="unit">A</span></div></div>
+<div class="card"><small>CELL SPREAD</small><div class="value"><span id="spread">—</span> <span class="unit">mV</span></div><small>Highest − lowest cell</small></div>
+<div class="card"><small>BMS STATUS</small><div class="state" id="state">—</div></div>
+</section>
+<section class="panel"><h2>Cell Voltages</h2><p class="balance-status" id="balanceStatus" role="status">Waiting for balancing status.</p><div class="cells" id="cells"></div><p class="muted" style="font-size:12px;margin-bottom:0">Bar scale 2.50–4.20 V. Bars turn red below 2.80 V or above 4.20 V.</p></section>
+<section class="panel"><h2>Cell Voltage History (Last 120 Readings)</h2><p class="muted" style="font-size:12px;margin-top:-8px">Graph uses a 3-reading median. Live values and CSV keep the original readings.</p><canvas id="chart" aria-label="Five cell voltages over time"></canvas><div id="legend" class="legend"></div></section>
+<section class="grid" style="margin-top:18px" id="temps"></section>
+<section class="panel"><h2>Pack State of Charge</h2><div class="value"><span id="soc">—</span> <span class="unit">%</span></div><div id="capacityNote" class="notice"></div><div id="socNote" class="notice">Waiting for the BMS charge estimate.</div></section>
+<details class="panel"><summary>Connection Help &amp; Serial Log</summary><p class="notice"><strong>Bluetooth:</strong> Open this file in desktop Chrome or Edge. Use the automatic firmware or manual Bluetooth firmware, click Connect Bluetooth, and select CellMates-BMS. If prompted, allow Chrome to use Bluetooth in macOS settings. If Bluetooth is unavailable when opening the file directly, use the localhost steps in the README.</p><p class="notice"><strong>USB:</strong> Close Arduino Serial Monitor before connecting. Click Read now if measurements haven’t appeared. Disconnect here before reopening Serial Monitor.</p><p class="notice">Temperature inputs: T1 J4/TS1 · T2 J5/A0 · T3 J6/A1 · T4 J7/A2</p><p class="notice">SOC: approximate Samsung 30Q low-rate discharge curve. Voltage changes with load, charging, temperature and rest. <a style="color:#70b7ff" href="https://www.dnkpower.com/wp-content/uploads/2022/11/Samsung-INR18650-30q.pdf" target="_blank" rel="noopener">Samsung curve, slide 4</a></p><div id="temperatureNote" class="notice"></div><pre id="log"></pre></details>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), colors=['#65e4bd','#70b7ff','#f6c66b','#c49aff','#ff8f9a'];
+let bleDevice=null,bleCharacteristic=null,bleExtras=null,bleCellSoc=null,bleState=null,transport=null,busy=false;
+const pendingFrames=new Map();let extrasAvailable=false,cellSocAvailable=false,stateAvailable=false;
+let port=null,reader=null,readingTask=null,connected=false,lastSample=0,history=[],records=[],lastData=null,logLines=[],session=0,linkMessage='Disconnected';
+for(let i=0;i<5;i++){$('cells').insertAdjacentHTML('beforeend',`<div class="cell" id="cellCard${i}"><small>CELL ${i+1}</small><div class="battery"><div class="fill" id="bar${i}"></div></div><strong id="cell${i}">—</strong><small> V</small><div class="cell-soc" id="cellSoc${i}">—</div><div class="cell-mah" id="cellMah${i}">Estimated SOC</div><div class="balance-tag" id="balanceTag${i}"></div></div>`);$('legend').insertAdjacentHTML('beforeend',`<span style="color:${colors[i]}">● Cell ${i+1}</span>`);}
+for(let i=1;i<=4;i++)$('temps').insertAdjacentHTML('beforeend',`<div class="card"><small>TEMPERATURE ${i}</small><div class="value"><span id="temp${i}">—</span> <span class="unit">°F</span></div></div>`);
+// Parse the actual bench console format. Null preserves invalid/stale current.
+function parseLine(line){
+ if(/\bV=/.test(line)){
+  const cellMatch=line.match(/\bV=([^\s]+)/),cells=cellMatch?.[1].split(',').map(Number);
+  const valid=line.match(/\bvalid=(\d)\/(\d)/);
+  if(!cells||cells.length!==5||!cells.every(Number.isFinite)||valid?.[1]!=='1')return null;
+  const field=name=>line.match(new RegExp('\\b'+name+'=([^\\s]+)'))?.[1];
+  const numeric=name=>{const v=field(name);return v!==undefined&&Number.isFinite(Number(v))?Number(v):null;};
+  const t=line.match(/T\(C\)=([^\s]+)/)?.[1].split(',').map(Number)??[];
+  const fet=numeric('FET')??0,active=field('active')??'0',latch=field('latch')??'0';
+  return {cells,pack:cells.reduce((a,b)=>a+b,0),current:valid?.[2]==='1'?numeric('Iraw'):null,
+   ts:numeric('TS'),temps:[0,1,2,3].map(i=>Number.isFinite(t[i])?t[i]*1.8+32:null),
+   balanceMask:numeric('BAL'),soc:numeric('SOC'),capacity:numeric('capacity_mAh'),socMode:numeric('SOCmode'),socQuality:numeric('SOCquality'),cellSoc:(field('CellSOC')??'').split(',').map(v=>v!==''&&Number.isFinite(Number(v))?Number(v):null),automatic:true,
+   chg:fet&1?'ON':'OFF',dsg:fet&2?'ON':'OFF',stop:parseInt(latch,16)||parseInt(active,16)?'YES':'no',
+   faults:parseInt(latch,16)||parseInt(active,16)?`active ${active}, saved ${latch}`:'none'};
+ }
+
+ const match=line.match(/Cells\(V\):\s*([^|]+)/);if(!match)return null;
+ const cells=match[1].trim().split(/\s+/).map(Number);if(cells.length!==5||!cells.every(Number.isFinite))return null;
+ const num=label=>{const m=line.match(new RegExp(label+'\\s*=\\s*([-+]?\\d+(?:\\.\\d+)?)'));return m?Number(m[1]):null};
+ const word=label=>{const m=line.match(new RegExp(label+'\\s*=\\s*(\\S+)'));return m?m[1]:'unknown'};
+ const f=line.match(/faults=([^|]+)/);
+ return {cells,pack:num('Pack'),current:num('I\\(A\\)'),ts:num('TS1\\(V\\)'),temps:[1,2,3,4].map(i=>num('T'+i+'\\(F\\)')),soc:num('SOC\\(%\\)'),chg:word('CHGbit'),dsg:word('DSGbit'),stop:word('SWstop'),faults:f?f[1].trim():'unknown'};
+}
+function log(line){logLines.push(line);if(logLines.length>200)logLines.shift();$('log').textContent=logLines.join('\n');$('log').scrollTop=$('log').scrollHeight;}
+function clearValues(){renderBalancing({});for(const id of ['pack','current','spread',...Array.from({length:5},(_,i)=>'cell'+i),...Array.from({length:4},(_,i)=>'temp'+(i+1)),'soc'])$(id).textContent='—';for(let i=0;i<5;i++)$('bar'+i).style.height='0';$('state').textContent='—';$('temperatureNote').textContent='';$('socNote').textContent='Waiting for the BMS charge estimate.';$('capacityNote').textContent='';for(let i=0;i<5;i++){$('cellSoc'+i).textContent='—';$('cellMah'+i).textContent='Estimated SOC';}}
+function resetSession(){clearFrames();lastSample=0;lastData=null;history=[];records=[];logLines=[];$('log').textContent='';$('export').disabled=true;clearValues();draw();}
+function renderSoc(d){
+ const known=Number.isFinite(d.soc)&&d.soc>=0&&d.soc<=100;
+ $('soc').textContent=known?d.soc.toFixed(1):'—';
+ const capacity=Number.isFinite(d.capacity)&&d.capacity>0?d.capacity:null;
+ $('capacityNote').textContent=capacity?(known?`Estimated remaining: ${Math.round(capacity*d.soc/100).toLocaleString()} / ${capacity.toLocaleString()} mAh`:`Pack capacity: ${capacity.toLocaleString()} mAh`):'';
+ const voltage=d.socMode===4;
+ const quality=Number.isInteger(d.socQuality)?d.socQuality:0;
+ const method=voltage?'Samsung 30Q voltage estimate · pack uses the lowest cell.':'Estimate reported by the BMS.';
+ const caution=voltage?((quality&4)?' Holding the last estimate during balancing.':
+   !(quality&8)?' Current unavailable; voltage may be affected by load.':
+   !(quality&1)?' Charging or load can shift the estimate.':' Low-current reading; voltage relaxation still affects accuracy.')+
+   (!(quality&2)?' Temperature is outside the reference range or unavailable.':''):'';
+ for(let i=0;i<5;i++){
+  const value=d.cellSoc?.[i],valid=Number.isFinite(value)&&value>=0&&value<=100;
+  $('cellSoc'+i).textContent=valid?value.toFixed(1)+'%':'—';
+  $('cellMah'+i).textContent=valid&&capacity?'≈ '+Math.round(capacity*value/100).toLocaleString()+' mAh':'Estimated SOC';
+ }
+ $('socNote').textContent=known?method+caution:
+  voltage?((quality&4)?'Waiting for cell readings after balancing settles.':'Waiting for valid cell voltages.'):
+
+  d.socMode===0?'The BMS has not enabled its charge estimate.':
+  d.socMode===3?'Waiting for the BMS to establish its charge estimate.':
+  d.automatic?'This firmware does not include SOC in its USB readings. Use Bluetooth for the charge estimate.':
+  'The BMS has not supplied a charge estimate yet.';
+}
+function renderBalancing(d){
+ const mask=d.balanceMask,known=Number.isInteger(mask)&&mask>=0&&mask<=31;
+ const selected=[];
+ for(let i=0;i<5;i++){
+  const active=known&&!!(mask&(1<<i));
+  $('cellCard'+i).className='cell'+(active?' balancing':'');
+  $('balanceTag'+i).textContent=active?'Balancing':'';
+  if(active)selected.push(i+1);
+ }
+ $('balanceStatus').textContent=!known?'Balancing status unavailable.':
+  selected.length?`Balancing ${selected.length===1?'Cell':'Cells'} ${selected.join(', ')}`:'No cells balancing';
+ $('balanceStatus').className='balance-status'+(selected.length?' active':'');
+}
+function accept(d){
+ lastSample=Date.now();lastData=d;$('message').classList.remove('bad');
+ $('pack').textContent=d.pack===null?'—':d.pack.toFixed(3);$('current').textContent=d.current===null?'—':d.current.toFixed(4);
+ $('spread').textContent=((Math.max(...d.cells)-Math.min(...d.cells))*1000).toFixed(0);
+ d.cells.forEach((v,i)=>{$('cell'+i).textContent=v.toFixed(3);$('bar'+i).style.height=Math.max(0,Math.min(100,(v-2.5)/1.7*100))+'%';$('bar'+i).style.background=v<2.8||v>4.2?'#ff9696':colors[i];});
+ d.temps.forEach((v,i)=>$('temp'+(i+1)).textContent=v===null?'—':v.toFixed(1));
+ $('state').textContent=`CHG command ${d.chg} · DSG command ${d.dsg} | Software stop ${d.stop.toUpperCase()} | Faults: ${d.faults}`;
+ $('state').className='state '+(d.faults==='none'?'good':'bad');
+ $('temperatureNote').textContent='TS1 voltage: '+(d.ts===null?'—':d.ts.toFixed(3)+' V');
+ renderSoc(d);renderBalancing(d);
+ $('message').textContent='Last updated at '+new Date(lastSample).toLocaleTimeString();
+ history.push({time:lastSample,cells:d.cells});if(history.length>120)history.shift();
+ records.push({time:new Date(lastSample).toISOString(),...d});if(records.length>10000)records.shift();$('export').disabled=false;draw();
+}
+function handleLine(line){log(line);const d=parseLine(line);if(d)accept(d);else if(/STOP:|OFF NOT CONFIRMED|I2C\/readback error/.test(line)){lastSample=0;clearValues();$('message').textContent=line;$('message').classList.add('bad');}}
+function chartSamples(samples){
+ // Graph only: a trailing median removes isolated spikes without changing
+ // measurements used by the live cards, CSV, or the BMS firmware.
+ return samples.map((sample,index)=>({time:sample.time,cells:sample.cells.map((value,cell)=>{
+  if(index<2)return value;
+  return [samples[index-2].cells[cell],samples[index-1].cells[cell],value].sort((a,b)=>a-b)[1];
+ })}));
+}
+function draw(){
+ const c=$('chart'),r=c.getBoundingClientRect(),ratio=window.devicePixelRatio||1;c.width=r.width*ratio;c.height=205*ratio;const ctx=c.getContext('2d');ctx.scale(ratio,ratio);const w=r.width,h=205,l=48,t=16,b=28;
+ const plotted=chartSamples(history);
+ const values=plotted.flatMap(s=>s.cells),lo=values.length?Math.floor((Math.min(...values)-.025)*20)/20:2.5,hi=values.length?Math.ceil((Math.max(...values)+.025)*20)/20:4.3;
+ ctx.font='11px system-ui';ctx.fillStyle='#93a8bf';
+ for(let k=0;k<=4;k++){const y=t+k*(h-t-b)/4;ctx.strokeStyle='#293a50';ctx.beginPath();ctx.moveTo(l,y);ctx.lineTo(w-10,y);ctx.stroke();ctx.fillText((hi-k*(hi-lo)/4).toFixed(2)+' V',0,y+4);}
+ if(!history.length){ctx.fillText('Waiting for readings',l+12,100);return;}
+ for(let i=0;i<5;i++){ctx.strokeStyle=colors[i];ctx.lineWidth=2;ctx.beginPath();plotted.forEach((s,j)=>{const x=l+j*(w-l-10)/Math.max(1,history.length-1),y=t+(hi-s.cells[i])/(hi-lo)*(h-t-b);j?ctx.lineTo(x,y):ctx.moveTo(x,y);if(history.length===1){ctx.lineTo(x+2,y);}});ctx.stroke();}
+ ctx.fillStyle='#93a8bf';ctx.fillText(new Date(history[0].time).toLocaleTimeString(),l,h-5);ctx.fillText('Latest',w-50,h-5);
+}
+function controls(){ $('connect').disabled=connected||busy;$('bluetooth').disabled=connected||busy;$('disconnect').disabled=!connected;$('read').disabled=!connected||transport!=='usb';}
+async function readLoop(p,token){
+ const decoder=new TextDecoder();let buffer='';
+ try{reader=p.readable.getReader();while(connected&&token===session){const {value,done}=await reader.read();if(done)break;buffer+=decoder.decode(value,{stream:true});const lines=buffer.split('\n');buffer=lines.pop();for(const line of lines)handleLine(line.trim());if(buffer.length>65536)buffer='';}}
+ catch(e){linkMessage='Connection lost: '+e.message;log(linkMessage);}
+ finally{if(reader){reader.releaseLock();reader=null;}connected=false;try{await p.close();}catch{}if(port===p)port=null;clearValues();lastSample=0;$('connection').textContent='Disconnected';$('message').textContent=linkMessage;controls();}
+}
+$('connect').onclick=async()=>{
+ if(!('serial' in navigator)){$('message').textContent='USB serial is unavailable here. Download this file and open it in desktop Chrome or Edge.';return;}
+ busy=true;controls();
+ try{const p=await navigator.serial.requestPort();await p.open({baudRate:115200});port=p;transport='usb';connected=true;session++;resetSession();$('message').classList.remove('bad');$('connection').textContent='USB connected';$('message').textContent='Waiting for readings. Try Read now.';linkMessage='Disconnected';controls();readingTask=readLoop(p,session);}
+ catch(e){$('message').textContent=e.name==='NotFoundError'?'No device selected.':'Could not connect: '+e.message;}finally{busy=false;controls();}
+};
+$('disconnect').onclick=async()=>{if(transport==='ble'){bleDevice?.gatt.disconnect();bleDisconnected();return;}connected=false;linkMessage='USB disconnected.';if(reader)await reader.cancel();if(readingTask)await readingTask;};
+$('read').onclick=async()=>{if(!port?.writable)return;let writer;try{writer=port.writable.getWriter();await writer.write(new TextEncoder().encode('r\n'));}catch(e){$('message').textContent='Read request failed: '+e.message;}finally{writer?.releaseLock();}};
+
+const BLE_SERVICE='d83f0001-3b8c-4b6d-8e92-67d91a9bf001', BLE_VALUE='d83f0002-3b8c-4b6d-8e92-67d91a9bf001';
+function decodeBLE(v){
+ if(v.byteLength!==20||v.getUint8(0)!==1)throw Error('Unsupported Bluetooth packet');
+ const f=v.getUint8(1),s=v.getUint8(2);
+ if(!(f&1))return null;
+ const names=[[32,'DEVICE_XREADY'],[16,'OVRD_ALERT'],[8,'UV'],[4,'OV'],[2,'SCD'],[1,'OCD']];
+ return {cells:[0,1,2,3,4].map(i=>v.getUint16(4+i*2,true)/1000),
+ pack:v.getUint16(14,true)/1000,current:(f&2)?v.getInt16(16,true)/1000:null,
+ ts:v.getUint16(18,true)/1000,temps:[null,null,null,null],
+ chg:(f&4)?'ON':'OFF',dsg:(f&8)?'ON':'OFF',stop:(f&16)?'YES':'no',
+ faults:names.filter(([mask])=>s&mask).map(([,name])=>name).join(' ')||'none'};
+}
+function clearFrames(){for(const frame of pendingFrames.values())clearTimeout(frame.timer);pendingFrames.clear();}
+function decodeExtras(v){
+ if(v.byteLength!==20||v.getUint8(0)!==2||v.getUint8(1)!==0x54)throw Error('Unsupported temperature packet');
+ const mask=v.getUint8(3),soc=v.getUint16(12,true);
+ return {socMode:v.getUint8(14),capacity:v.getUint16(16,true)||null,sequence:v.getUint8(2),temps:[0,1,2,3].map(i=>(mask&(1<<i))?v.getInt16(4+2*i,true)/10:null),soc:soc<=1000?soc/10:null};
+}
+function decodeCellSoc(v){
+ if(v.byteLength!==20||v.getUint8(0)!==3||v.getUint8(1)!==0x53)throw Error('Unsupported cell SOC packet');
+ const mask=v.getUint8(3),pack=v.getUint16(14,true);
+ return {sequence:v.getUint8(2),cellSoc:[0,1,2,3,4].map(i=>{
+  const p=v.getUint16(4+2*i,true);return (mask&(1<<i))&&p<=1000?p/10:null;
+ }),soc:mask===31&&pack<=1000?pack/10:null,socMode:4,
+ capacity:v.getUint16(16,true)||null,socQuality:v.getUint8(18)};
+}
+function decodeState(v){
+ if(v.byteLength!==20||v.getUint8(0)!==1||v.getUint8(12)>31)throw Error('Unsupported balancing packet');
+ return {sequence:v.getUint8(1),balanceMask:v.getUint8(12)};
+}
+function receiveState(event){
+ try{const data=decodeState(event.target.value),frame=getFrame(data.sequence);frame.state=data;tryCommitFrame(data.sequence);}
+ catch(e){renderBalancing({});log(e.message);}
+}
+function tryCommitFrame(seq){
+ const f=pendingFrames.get(seq);
+ if(f?.main&&(!extrasAvailable||f.extra)&&(!cellSocAvailable||f.cellSoc)&&(!stateAvailable||f.state))commitFrame(seq);
+}
+function receiveCellSoc(event){
+ try{const data=decodeCellSoc(event.target.value),frame=getFrame(data.sequence);frame.cellSoc=data;tryCommitFrame(data.sequence);}
+ catch(e){log(e.message);}
+}
+function commitFrame(seq){
+ const frame=pendingFrames.get(seq);if(!frame?.main)return;
+ clearTimeout(frame.timer);pendingFrames.delete(seq);
+ const d={...frame.main,temps:frame.extra?.temps??[null,null,null,null],soc:frame.extra?.soc??null,socMode:frame.extra?.socMode??null,capacity:frame.extra?.capacity??null,...(frame.cellSoc??{}),balanceMask:frame.state?.balanceMask??null};
+ accept(d);
+}
+function getFrame(seq){
+ if(!pendingFrames.has(seq)){if(pendingFrames.size>=8){const oldest=pendingFrames.keys().next().value;clearTimeout(pendingFrames.get(oldest).timer);pendingFrames.delete(oldest);}pendingFrames.set(seq,{});}
+ return pendingFrames.get(seq);
+}
+function receiveExtras(event){
+ try{const extra=decodeExtras(event.target.value),frame=getFrame(extra.sequence);frame.extra=extra;tryCommitFrame(extra.sequence);}
+ catch(e){log(e.message);}
+}
+function receiveBLE(event){
+ try{const d=decodeBLE(event.target.value);
+ if(!d){clearFrames();lastSample=0;clearValues();$('message').textContent='BMS readings unavailable. Check Arduino Serial Monitor.';return;}
+ const seq=event.target.value.getUint8(3),frame=getFrame(seq);frame.main=d;
+ clearTimeout(frame.timer);frame.timer=setTimeout(()=>commitFrame(seq),350);tryCommitFrame(seq);
+ }catch(e){clearFrames();lastSample=0;clearValues();$('message').textContent=e.message;log(e.message);}
+}
+function bleDisconnected(){
+ if(bleState)bleState.removeEventListener('characteristicvaluechanged',receiveState);bleState=null;stateAvailable=false;
+ if(bleCellSoc)bleCellSoc.removeEventListener('characteristicvaluechanged',receiveCellSoc);bleCellSoc=null;cellSocAvailable=false;
+ clearFrames();if(bleExtras)bleExtras.removeEventListener('characteristicvaluechanged',receiveExtras);bleExtras=null;extrasAvailable=false;
+ if(bleCharacteristic)bleCharacteristic.removeEventListener('characteristicvaluechanged',receiveBLE);
+ if(bleDevice)bleDevice.removeEventListener('gattserverdisconnected',bleDisconnected);
+ bleCharacteristic=null;bleDevice=null;connected=false;transport=null;lastSample=0;
+ clearValues();$('connection').textContent='Disconnected';$('message').textContent='Bluetooth disconnected.';controls();
+}
+$('bluetooth').onclick=async()=>{
+ if(!navigator.bluetooth){$('message').textContent='Bluetooth is unavailable here. Use Google Chrome on your Mac. See README if this file needs to be opened through localhost.';return;}
+ busy=true;controls();resetSession();
+ try{
+ bleDevice=await navigator.bluetooth.requestDevice({filters:[{services:[BLE_SERVICE]}]});
+ bleDevice.addEventListener('gattserverdisconnected',bleDisconnected);
+ const server=await bleDevice.gatt.connect();
+ const service=await server.getPrimaryService(BLE_SERVICE);
+ try{bleExtras=await service.getCharacteristic('d83f0003-3b8c-4b6d-8e92-67d91a9bf001');}catch(e){if(e.name!=='NotFoundError')throw e;}
+ try{bleCellSoc=await service.getCharacteristic('d83f0005-3b8c-4b6d-8e92-67d91a9bf001');}catch(e){if(e.name!=='NotFoundError')throw e;}
+ try{bleState=await service.getCharacteristic('d83f0004-3b8c-4b6d-8e92-67d91a9bf001');}catch(e){if(e.name!=='NotFoundError')throw e;}
+ if(bleState){bleState.addEventListener('characteristicvaluechanged',receiveState);await bleState.startNotifications();stateAvailable=true;}
+ if(bleCellSoc){bleCellSoc.addEventListener('characteristicvaluechanged',receiveCellSoc);await bleCellSoc.startNotifications();cellSocAvailable=true;}
+ if(bleExtras){bleExtras.addEventListener('characteristicvaluechanged',receiveExtras);await bleExtras.startNotifications();extrasAvailable=true;}
+ bleCharacteristic=await service.getCharacteristic(BLE_VALUE);
+ bleCharacteristic.addEventListener('characteristicvaluechanged',receiveBLE);
+ await bleCharacteristic.startNotifications();
+ transport='ble';connected=true;$('connection').textContent='Bluetooth connected';
+ $('message').classList.remove('bad');$('message').textContent='Waiting for readings…';
+ // Read the existing packet as well as receiving subsequent notifications.
+ if(bleState)receiveState({target:{value:await bleState.readValue()}});
+ if(bleCellSoc)receiveCellSoc({target:{value:await bleCellSoc.readValue()}});
+ if(bleExtras)receiveExtras({target:{value:await bleExtras.readValue()}});
+ receiveBLE({target:{value:await bleCharacteristic.readValue()}});
+ }catch(e){const reason=e.name==='NotFoundError'?'No Bluetooth device selected.':'Bluetooth connection failed: '+e.message;
+ if(bleDevice?.gatt.connected)bleDevice.gatt.disconnect();bleDisconnected();$('message').textContent=reason;
+ }finally{busy=false;controls();}
+};
+
+$('export').onclick=()=>{const rows=[['time','cell1_V','cell2_V','cell3_V','cell4_V','cell5_V','pack_V','current_A','TS1_V','T1_F','T2_F','T3_F','T4_F','SOC_percent','cell1_SOC_percent','cell2_SOC_percent','cell3_SOC_percent','cell4_SOC_percent','cell5_SOC_percent','SOC_method','SOC_quality','capacity_mAh','remaining_mAh','CHGbit','DSGbit','SWstop','faults','balancing_mask'],...records.map(d=>[d.time,...d.cells,d.pack,d.current,d.ts,...d.temps,d.soc,...Array.from({length:5},(_,i)=>d.cellSoc?.[i]??null),d.socMode===4?'Samsung 30Q voltage curve':'firmware estimate',d.socQuality,d.capacity,Number.isFinite(d.soc)&&Number.isFinite(d.capacity)?Math.round(d.soc*d.capacity/100):null,d.chg,d.dsg,d.stop,d.faults,d.balanceMask])];const csv=rows.map(r=>r.map(v=>'"'+String(v??'').replaceAll('"','""')+'"').join(',')).join('\r\n');const url=URL.createObjectURL(new Blob([csv],{type:'text/csv'})),a=document.createElement('a');a.href=url;a.download='Cell_Mates_'+new Date().toISOString().replaceAll(':','-')+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
+setInterval(()=>{if(connected&&lastSample&&Date.now()-lastSample>3500){$('message').textContent='No new readings for '+Math.floor((Date.now()-lastSample)/1000)+' seconds.';clearValues();}},500);
+window.addEventListener('resize',draw);draw();
+</script></html>
+
